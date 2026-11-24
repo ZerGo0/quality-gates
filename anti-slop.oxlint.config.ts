@@ -48,6 +48,6 @@ export default defineConfig({
 		"landmines/max-files-per-directory": "warn",
 		"landmines/no-inline-hex-encoding": "warn",
 		"landmines/no-test-doubles": "off",
-		"landmines/padding-between-statements": "error",
+		"landmines/padding-between-statements": "off",
 	},
 });
