@@ -1320,7 +1320,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "slopo", git = "https://github.com/ZerGo0/slopo.git?rev=9c46c5ec3ba58fe5690895984b10cdef601aef46" }]
+requires-dist = [{ name = "slopo", git = "https://github.com/ZerGo0/slopo.git?rev=e48d84f362fdf4ac8767f951ddc029ac84958848" }]
 
 [[package]]
 name = "referencing"
@@ -1548,7 +1548,7 @@ wheels = [
 [[package]]
 name = "slopo"
 version = "0.9.0"
-source = { git = "https://github.com/ZerGo0/slopo.git?rev=9c46c5ec3ba58fe5690895984b10cdef601aef46#9c46c5ec3ba58fe5690895984b10cdef601aef46" }
+source = { git = "https://github.com/ZerGo0/slopo.git?rev=e48d84f362fdf4ac8767f951ddc029ac84958848#e48d84f362fdf4ac8767f951ddc029ac84958848" }
 dependencies = [
     { name = "litellm" },
     { name = "numpy" },

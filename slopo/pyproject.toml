@@ -11,4 +11,4 @@ package = false
 exclude-newer = false
 
 [tool.uv.sources]
-slopo = { git = "https://github.com/ZerGo0/slopo.git", rev = "9c46c5ec3ba58fe5690895984b10cdef601aef46" }
+slopo = { git = "https://github.com/ZerGo0/slopo.git", rev = "e48d84f362fdf4ac8767f951ddc029ac84958848" }
