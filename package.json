@@ -6,16 +6,16 @@
     "./anti-slop": "./anti-slop/index.ts"
   },
   "devDependencies": {
-    "@interfere/landmines": "0.3.1",
-    "@nkzw/oxlint-config": "^3.0.1",
-    "aislop": "^0.22.1",
-    "fallow": "^3.44.0",
-    "oxlint": "^1.94.0",
-    "tsrs": "7.1.0-beta.tsrs3"
+    "@interfere/landmines": "0.5.0",
+    "@nkzw/oxlint-config": "^4.2.1",
+    "aislop": "^0.25.1",
+    "fallow": "^3.59.1",
+    "oxlint": "^1.98.0",
+    "tsrs": "7.1.0"
   },
-  "packageManager": "pnpm@12.21.0",
+  "packageManager": "pnpm@12.30.1",
   "dependencies": {
-    "@oxlint/plugins": "^1.94.0",
+    "@oxlint/plugins": "^1.98.0",
     "zod": "^4.6.7"
   }
 }
