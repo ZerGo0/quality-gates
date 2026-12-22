@@ -1,17 +1,14 @@
-#!/usr/bin/env python3
 """Run one SlopO command at a time using an advisory file lock."""
 
 from __future__ import annotations
 
-import argparse
 import fcntl
 import os
 import stat
-import subprocess
 import sys
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Iterator, Sequence
+from typing import Iterator
 
 
 class LockPathError(ValueError):
@@ -94,40 +91,3 @@ def exclusive_lock(lock_file: Path) -> Iterator[None]:
         finally:
             os.close(descriptor)
 
-
-def run_with_lock(lock_file: Path, command: Sequence[str]) -> int:
-    """Run *command* while holding the exclusive advisory lock at *lock_file*."""
-    if not command:
-        raise ValueError("A command is required after --.")
-
-    with exclusive_lock(lock_file):
-        environment = os.environ.copy()
-        environment["SLOPO_RUN_LOCK_HELD"] = "1"
-        return subprocess.run(command, check=False, env=environment).returncode
-
-
-def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Run a command under the SlopO lock.")
-    parser.add_argument("--lock-file", required=True)
-    parser.add_argument("command", nargs=argparse.REMAINDER)
-    return parser
-
-
-def main(argv: Sequence[str] | None = None) -> int:
-    args = _build_parser().parse_args(argv)
-    if not args.lock_file:
-        print("run_lock: Lock file path cannot be empty.", file=sys.stderr)
-        return 2
-    if not args.command or args.command[0] != "--":
-        print("run_lock: A command is required after --.", file=sys.stderr)
-        return 2
-
-    try:
-        return run_with_lock(Path(args.lock_file), args.command[1:])
-    except (LockPathError, OSError, ValueError) as error:
-        print(f"run_lock: {error}", file=sys.stderr)
-        return 2
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

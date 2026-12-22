@@ -81,23 +81,6 @@ class ResolveGitBaseTests(unittest.TestCase):
                 self.assertNotEqual(resolved.comparison_commit, published)
                 self.assertNotEqual(resolved.comparison_commit, unpublished)
 
-    def test_uses_explicit_override_before_all_other_candidates(self) -> None:
-        with self._repository() as repository_root:
-            main_sha = self._commit(repository_root, "main.txt", "main\n", "main")
-            run_git(repository_root, "branch", "-M", "main")
-            run_git(repository_root, "checkout", "-q", "-b", "feature")
-            feature_sha = self._commit(
-                repository_root, "feature.txt", "feature\n", "feature"
-            )
-
-            with patch.dict(os.environ, {"SLOPO_AUDIT_BASE": "HEAD"}):
-                resolved = resolve_git_base(repository_root)
-
-            self.assertEqual(resolved.snapshot_commit, feature_sha)
-            self.assertEqual(resolved.comparison_commit, feature_sha)
-            self.assertEqual(resolved.description, "SLOPO_AUDIT_BASE=HEAD")
-            self.assertNotEqual(resolved.snapshot_commit, main_sha)
-
     def test_uses_origin_head_when_no_upstream_is_configured(self) -> None:
         with self._repository() as repository_root:
             main_sha = self._main_with_feature(repository_root)
@@ -157,10 +140,10 @@ class ResolveGitBaseTests(unittest.TestCase):
                 text=True,
             )
 
-            self.assertEqual(result.stdout, f"{main_sha}\t{main_sha}\n")
+            self.assertEqual(result.stdout, f"{main_sha}\n")
             self.assertTrue(result.stderr.strip())
 
-    def test_named_diverged_base_snapshots_tip_but_compares_from_merge_base(
+    def test_environment_base_snapshots_tip_but_compares_from_merge_base(
         self,
     ) -> None:
         with self._repository() as repository_root:
@@ -173,10 +156,12 @@ class ResolveGitBaseTests(unittest.TestCase):
             )
             run_git(repository_root, "checkout", "-q", "feature")
 
-            resolved = resolve_git_base(repository_root, "main")
+            with patch.dict(os.environ, {"SLOPO_AUDIT_BASE": "main"}):
+                resolved = resolve_git_base(repository_root)
 
             self.assertEqual(resolved.snapshot_commit, main_sha)
             self.assertEqual(resolved.comparison_commit, initial_sha)
+            self.assertEqual(resolved.description, "SLOPO_AUDIT_BASE=main")
 
     def test_empty_environment_override_uses_automatic_detection(self) -> None:
         with self._repository() as repository_root:
@@ -187,16 +172,6 @@ class ResolveGitBaseTests(unittest.TestCase):
 
             self.assertEqual(resolved.snapshot_commit, main_sha)
             self.assertEqual(resolved.comparison_commit, main_sha)
-
-    def test_explicit_base_overrides_invalid_environment_base(self) -> None:
-        with self._repository() as repository_root:
-            main_sha = self._commit(repository_root, "main.txt", "main\n", "main")
-            run_git(repository_root, "branch", "-M", "main")
-
-            with patch.dict(os.environ, {"SLOPO_AUDIT_BASE": "missing"}):
-                resolved = resolve_git_base(repository_root, "main")
-
-            self.assertEqual(resolved.snapshot_commit, main_sha)
 
     def _repository(self) -> tempfile.TemporaryDirectory[str]:
         temporary_directory = tempfile.TemporaryDirectory()

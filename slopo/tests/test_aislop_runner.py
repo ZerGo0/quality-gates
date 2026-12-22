@@ -54,7 +54,6 @@ class AislopRunnerTests(unittest.TestCase):
             stage=stage,
             exit_code=1,
             stdout=json.dumps(payload),
-            stderr="",
             elapsed_seconds=0.1,
             log_path=self.run_directory / "aislop.log",
             report_path=None,
@@ -91,7 +90,6 @@ class AislopRunnerTests(unittest.TestCase):
                 stage=stage,
                 exit_code=1,
                 stdout=json.dumps({"diagnostics": diagnostics}),
-                stderr="",
                 elapsed_seconds=0.1,
                 log_path=self.run_directory / "aislop.log",
                 report_path=None,
@@ -141,7 +139,7 @@ class AislopRunnerTests(unittest.TestCase):
         )
         self.assertEqual([stage["exitCode"] for stage in manifest["stages"]], [2, 0])
 
-    def test_parallel_stages_overlap_and_preserve_log_order(self) -> None:
+    def test_stages_overlap_and_preserve_log_order(self) -> None:
         wait_for_peer = (
             "from pathlib import Path\n"
             "import sys, time\n"
@@ -162,23 +160,10 @@ class AislopRunnerTests(unittest.TestCase):
                 "first",
                 (sys.executable, "-c", wait_for_peer, str(first_ready), str(second_ready), "2"),
                 self.root,
-                parallel=True,
             ),
             run_aislop.Stage(
                 "second",
                 (sys.executable, "-c", wait_for_peer, str(second_ready), str(first_ready), "0"),
-                self.root,
-                parallel=True,
-            ),
-            run_aislop.Stage(
-                "last",
-                (
-                    sys.executable,
-                    "-c",
-                    "from pathlib import Path; import sys; assert all(Path(p).exists() for p in sys.argv[1:]); print('last ran')",
-                    str(first_ready),
-                    str(second_ready),
-                ),
                 self.root,
             ),
         )
@@ -187,11 +172,9 @@ class AislopRunnerTests(unittest.TestCase):
 
         self.assertEqual(exit_code, 1)
         manifest = json.loads((self.run_directory / "summary.json").read_text())
-        self.assertEqual([stage["exitCode"] for stage in manifest["stages"]], [2, 0, 0])
+        self.assertEqual([stage["exitCode"] for stage in manifest["stages"]], [2, 0])
         raw_output = (self.run_directory / "raw-output.log").read_text()
         self.assertLess(raw_output.index("===== first ====="), raw_output.index("===== second ====="))
-        self.assertLess(raw_output.index("===== second ====="), raw_output.index("===== last ====="))
-        self.assertIn("last ran", raw_output)
         self.assertEqual(list(self.run_directory.glob(".raw-*.log")), [])
 
     def test_stages_compare_aislop_and_fallow_with_the_change_base(self) -> None:
@@ -299,7 +282,6 @@ class AislopRunnerTests(unittest.TestCase):
             stage=stage,
             exit_code=1,
             stdout="",
-            stderr="",
             elapsed_seconds=0.0,
             log_path=self.run_directory / "fallow.log",
             report_path=report,
@@ -358,7 +340,6 @@ class AislopRunnerTests(unittest.TestCase):
             stage=stage,
             exit_code=0,
             stdout="",
-            stderr="",
             elapsed_seconds=0.1,
             log_path=self.run_directory / "fallow.log",
             report_path=report_path,
@@ -406,7 +387,6 @@ class AislopRunnerTests(unittest.TestCase):
             stage=stage,
             exit_code=1,
             stdout="",
-            stderr="",
             elapsed_seconds=0.1,
             log_path=self.run_directory / "fallow.log",
             report_path=report_path,

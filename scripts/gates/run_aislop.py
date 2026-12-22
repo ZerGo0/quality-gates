@@ -57,19 +57,16 @@ def build_stages(
             command=(str(NODE_BIN / "aislop"), "scan", *aislop_scope, ".", *aislop_flags),
             cwd=root,
             environment={"DO_NOT_TRACK": "1", "AISLOP_NO_HISTORY": "1"},
-            parallel=True,
         ),
         Stage(
             name="anti-slop",
             command=("node", str(scripts / "run-anti-slop.ts"), *file_scope),
             cwd=root,
-            parallel=True,
         ),
         Stage(
             name="ai-cleanup",
             command=("node", str(scripts / "ai-cleanup.ts"), "--check", *cleanup_scope),
             cwd=root,
-            parallel=True,
         ),
         Stage(
             name="fallow",
@@ -88,7 +85,6 @@ def build_stages(
             environment={"FALLOW_CACHE_DIR": str(repository_cache / "fallow")},
             report_filename="fallow.json",
             report_source=fallow_report,
-            parallel=True,
         ),
         Stage(
             name="slopo",
@@ -100,7 +96,6 @@ def build_stages(
                 *file_scope,
             ),
             cwd=root,
-            parallel=True,
         ),
     )
 
@@ -213,7 +208,6 @@ def run_stage(
         stage=stage,
         exit_code=exit_code,
         stdout=stdout,
-        stderr="",
         elapsed_seconds=elapsed_seconds,
         log_path=log_path,
         report_path=report_path,
@@ -221,60 +215,43 @@ def run_stage(
 
 
 def run_pipeline(stages: Sequence[Stage], run_directory: Path, root: Path) -> int:
-    results: list[StageResult] = []
-    index = 0
-    while index < len(stages):
-        stage = stages[index]
-        if not stage.parallel:
-            print(f"Running {stage.name} ({index + 1}/{len(stages)})...", flush=True)
-            results.append(run_stage(stage, run_directory))
-            index += 1
-            continue
+    raw_paths = [
+        run_directory / f".raw-{position}-{stage.name}.log"
+        for position, stage in enumerate(stages, start=1)
+    ]
+    active_processes: list[subprocess.Popen[bytes]] = []
+    process_lock = Lock()
+    cancelled = Event()
 
-        group_start = index
-        while index < len(stages) and stages[index].parallel:
-            index += 1
-        group = stages[group_start:index]
-        raw_paths = [
-            run_directory / f".raw-{position}-{item.name}.log"
-            for position, item in enumerate(group, start=group_start + 1)
-        ]
-        active_processes: list[subprocess.Popen[bytes]] = []
-        process_lock = Lock()
-        cancelled = Event()
+    def register_process(process: subprocess.Popen[bytes]) -> None:
+        with process_lock:
+            active_processes.append(process)
+        if cancelled.is_set():
+            stop_process(process)
 
-        def register_process(process: subprocess.Popen[bytes]) -> None:
-            with process_lock:
-                active_processes.append(process)
-            if cancelled.is_set():
-                stop_process(process)
-
-        with ThreadPoolExecutor(max_workers=len(group)) as executor:
-            futures = []
-            try:
-                for position, (item, raw_path) in enumerate(
-                    zip(group, raw_paths), start=group_start + 1
-                ):
-                    print(f"Running {item.name} ({position}/{len(stages)})...", flush=True)
-                    futures.append(
-                        executor.submit(
-                            run_stage, item, run_directory, raw_path, register_process
-                        )
+    with ThreadPoolExecutor(max_workers=len(stages)) as executor:
+        futures = []
+        try:
+            for position, (stage, raw_path) in enumerate(zip(stages, raw_paths), start=1):
+                print(f"Running {stage.name} ({position}/{len(stages)})...", flush=True)
+                futures.append(
+                    executor.submit(
+                        run_stage, stage, run_directory, raw_path, register_process
                     )
-                group_results = [future.result() for future in futures]
-            except BaseException:
-                cancelled.set()
-                with process_lock:
-                    processes = tuple(active_processes)
-                for process in processes:
-                    stop_process(process)
-                raise
-        with (run_directory / "raw-output.log").open("ab") as raw_output:
-            for raw_path in raw_paths:
-                with raw_path.open("rb") as stage_output:
-                    shutil.copyfileobj(stage_output, raw_output)
-                raw_path.unlink()
-        results.extend(group_results)
+                )
+            results = [future.result() for future in futures]
+        except BaseException:
+            cancelled.set()
+            with process_lock:
+                processes = tuple(active_processes)
+            for process in processes:
+                stop_process(process)
+            raise
+    with (run_directory / "raw-output.log").open("ab") as raw_output:
+        for raw_path in raw_paths:
+            with raw_path.open("rb") as stage_output:
+                shutil.copyfileobj(stage_output, raw_output)
+            raw_path.unlink()
     render_results(results, run_directory, root)
     return 0 if all(result.passed for result in results) else 1
 

@@ -23,14 +23,9 @@ class ResolvedGitBase:
     description: str
 
 
-def resolve_git_base(
-    repository_root: Path, explicit_base: str | None = None
-) -> ResolvedGitBase:
+def resolve_git_base(repository_root: Path) -> ResolvedGitBase:
     """Compare main with HEAD and other branches with the default branch."""
     root = _validate_repository_root(repository_root)
-    if explicit_base is not None:
-        return _resolve_named_base(root, explicit_base, f"base {explicit_base}")
-
     override = os.environ.get("SLOPO_AUDIT_BASE")
     if override:
         return _resolve_named_base(
@@ -165,19 +160,18 @@ def _build_parser() -> argparse.ArgumentParser:
         description="Resolve the Git snapshot and comparison base for SlopO."
     )
     parser.add_argument("--repository-root", required=True, type=Path)
-    parser.add_argument("--base", "--changed-since", dest="explicit_base")
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
     try:
-        resolved = resolve_git_base(args.repository_root, args.explicit_base)
+        resolved = resolve_git_base(args.repository_root)
     except (GitBaseResolutionError, OSError, ValueError) as error:
         print(f"SlopO could not choose a Git base: {error}", file=sys.stderr)
         return 2
 
-    print(f"{resolved.snapshot_commit}\t{resolved.comparison_commit}")
+    print(resolved.comparison_commit)
     print(resolved.description, file=sys.stderr)
     return 0
 

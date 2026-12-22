@@ -128,9 +128,7 @@ def _build_parser() -> argparse.ArgumentParser:
         description="Run the repository SlopO changed-files gate."
     )
     parser.add_argument("--cache-dir", type=Path, required=True)
-    scope = parser.add_mutually_exclusive_group()
-    scope.add_argument("--base", "--changed-since", dest="explicit_base")
-    scope.add_argument("--all", action="store_true", dest="full_repository")
+    parser.add_argument("--all", action="store_true", dest="full_repository")
     return parser
 
 
@@ -149,7 +147,7 @@ def _run_full_repository_gate(paths: Paths) -> int:
     return 1
 
 
-def _run(paths: Paths, explicit_base: str | None, full_repository: bool) -> int:
+def _run(paths: Paths, full_repository: bool) -> int:
     from resolve_git_base import resolve_git_base
     from run_lock import exclusive_lock
 
@@ -162,7 +160,7 @@ def _run(paths: Paths, explicit_base: str | None, full_repository: bool) -> int:
     with exclusive_lock(paths.run_lock):
         resolved = None
         if not full_repository:
-            resolved = resolve_git_base(paths.repository_root, explicit_base)
+            resolved = resolve_git_base(paths.repository_root)
             print(resolved.description, file=sys.stderr)
         _run_current(paths, embedder)
         if resolved is None:
@@ -187,7 +185,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         sys.stdout.reconfigure(line_buffering=True)
         signal.signal(signal.SIGINT, _signal_handler)
         signal.signal(signal.SIGTERM, _signal_handler)
-        return _run(paths, arguments.explicit_base, arguments.full_repository)
+        return _run(paths, arguments.full_repository)
     except SkipRun as error:
         print(error, file=sys.stderr)
         return 0

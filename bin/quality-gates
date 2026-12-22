@@ -69,7 +69,7 @@ export_change_base() {
   fi
   printf 'quality-gates: base: ' >&2
   resolved="$(python3 "$SLOPO_DIR/resolve_git_base.py" --repository-root "$PWD")" || exit 2
-  export QUALITY_GATES_BASE="${resolved#*$'\t'}"
+  export QUALITY_GATES_BASE="$resolved"
 }
 
 command="${1:-}"

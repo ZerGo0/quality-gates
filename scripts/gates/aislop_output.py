@@ -26,7 +26,6 @@ class Stage:
     environment: dict[str, str] = field(default_factory=dict)
     report_filename: str | None = None
     report_source: Path | None = None
-    parallel: bool = False
 
     def validate(self) -> None:
         if SAFE_STAGE_NAME.fullmatch(self.name) is None:
@@ -38,7 +37,6 @@ class StageResult:
     stage: Stage
     exit_code: int
     stdout: str
-    stderr: str
     elapsed_seconds: float
     log_path: Path
     report_path: Path | None
@@ -192,9 +190,8 @@ def compact_line(line: str) -> str:
 
 
 def present_text_stage(result: StageResult) -> StagePresentation:
-    combined = "\n".join((result.stdout, result.stderr))
-    lines = relevant_text_lines(combined)
-    skipped = "slopo skipped:" in combined.lower()
+    lines = relevant_text_lines(result.stdout)
+    skipped = "slopo skipped:" in result.stdout.lower()
     if skipped:
         summary = next(
             (line for line in lines if "skipped" in line.lower()),
@@ -205,7 +202,7 @@ def present_text_stage(result: StageResult) -> StagePresentation:
     else:
         summary = f"exit {result.exit_code}"
     if not lines and not result.passed:
-        cleaned = strip_terminal_control(combined)
+        cleaned = strip_terminal_control(result.stdout)
         lines = [line.strip() for line in cleaned.splitlines() if line.strip()][-6:]
     findings = lines
     if result.passed:
