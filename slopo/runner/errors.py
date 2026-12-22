@@ -10,7 +10,7 @@ class SkipRun(RuntimeError):
 
 
 class SignalExit(BaseException):
-    """Raised after a termination signal so services can be cleaned up."""
+    """Raised after a termination signal so cleanup can run."""
 
     def __init__(self, signum: int) -> None:
         self.signum = signum

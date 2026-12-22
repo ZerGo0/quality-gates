@@ -10,10 +10,9 @@ import sys
 from contextlib import chdir
 from pathlib import Path
 from types import FrameType
-from typing import NoReturn, Sequence
+from typing import TYPE_CHECKING, NoReturn, Sequence
 
 from runner.analysis import (
-    count_unembedded,
     embed,
     index,
     load_config,
@@ -22,16 +21,18 @@ from runner.analysis import (
 )
 from runner.baseline_worktree import prepare_base_worktree
 from runner.cache import CacheTarget, cache_status, remove_incompatible_database
-from runner.embedding_services import EmbeddingServices
 from runner.errors import RunError, SignalExit, SkipRun
 from runner.paths import Paths
-from runner.environment import bootstrap, configure_environment, validate_setup
+from runner.environment import bootstrap, validate_setup
+
+if TYPE_CHECKING:
+    from jina.embedder import Embedder
 
 
 CURRENT_CACHE_KEY = "current-analysis-v1"
 
 
-def _run_current(paths: Paths, services: EmbeddingServices) -> None:
+def _run_current(paths: Paths, embedder: Embedder) -> None:
     from slopo.result.analysis.ignore import ensure_ignore_file
 
     paths.report_dir.mkdir(parents=True, exist_ok=True)
@@ -41,8 +42,8 @@ def _run_current(paths: Paths, services: EmbeddingServices) -> None:
     )
     validate_current_config(config)
     with chdir(paths.repository_root):
-        missing_count = index(config)
-        embed(config, missing_count, services)
+        index(config)
+        embed(config, paths.vector_store, embedder)
         config.ignore_file.parent.mkdir(parents=True, exist_ok=True)
         ensure_ignore_file(config.ignore_file)
 
@@ -53,7 +54,6 @@ def _run_current(paths: Paths, services: EmbeddingServices) -> None:
             input_files=(
                 paths.config,
                 paths.dependency_lock,
-                paths.setup_file,
                 paths.ignore_file,
                 paths.database,
             ),
@@ -69,10 +69,8 @@ def _run_current(paths: Paths, services: EmbeddingServices) -> None:
 
 
 def _run_baseline(
-    paths: Paths, snapshot_commit: str, services: EmbeddingServices
+    paths: Paths, snapshot_commit: str, embedder: Embedder
 ) -> None:
-    from seed_embeddings import seed_embeddings
-
     prepare_base_worktree(paths, snapshot_commit)
     paths.base_report_dir.mkdir(parents=True, exist_ok=True)
     remove_incompatible_database(paths.base_database)
@@ -83,7 +81,6 @@ def _run_baseline(
         input_files=(
             paths.config,
             paths.dependency_lock,
-            paths.setup_file,
             paths.ignore_file,
         ),
         database=paths.base_database,
@@ -100,9 +97,7 @@ def _run_baseline(
     )
     with chdir(paths.base_worktree):
         index(config)
-        copied = seed_embeddings(paths.database, paths.base_database)
-        print(f"Reused {copied} embedding{'s' if copied != 1 else ''}.")
-        embed(config, count_unembedded(config), services)
+        embed(config, paths.vector_store, embedder)
         refresh_report(config, paths.base_report_dir)
     if cache_status("record", target) != 0:
         raise RunError("The SlopO baseline cache could not be updated.")
@@ -158,23 +153,22 @@ def _run(paths: Paths, explicit_base: str | None, full_repository: bool) -> int:
     from resolve_git_base import resolve_git_base
     from run_lock import exclusive_lock
 
-    llama = validate_setup(paths)
-    configure_environment(paths)
+    validate_setup(paths)
+
+    from jina.embedder import Embedder
+
     paths.repository_cache.mkdir(parents=True, exist_ok=True)
-    services = EmbeddingServices(paths, llama)
+    embedder = Embedder(paths.model_directory)
     with exclusive_lock(paths.run_lock):
         resolved = None
         if not full_repository:
             resolved = resolve_git_base(paths.repository_root, explicit_base)
             print(resolved.description, file=sys.stderr)
-        try:
-            _run_current(paths, services)
-            if resolved is None:
-                return _run_full_repository_gate(paths)
-            _run_baseline(paths, resolved.snapshot_commit, services)
-            return _run_changed_files_gate(paths, resolved.comparison_commit)
-        finally:
-            services.stop()
+        _run_current(paths, embedder)
+        if resolved is None:
+            return _run_full_repository_gate(paths)
+        _run_baseline(paths, resolved.snapshot_commit, embedder)
+        return _run_changed_files_gate(paths, resolved.comparison_commit)
 
 
 def _repository_root() -> Path:

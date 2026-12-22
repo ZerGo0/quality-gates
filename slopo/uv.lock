@@ -867,6 +867,41 @@ wheels = [
 ]
 
 [[package]]
+name = "mlx"
+version = "0.33.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "mlx-metal" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8a/c0/3a36d97dac560ffd1fb7d36d4ffd702c1808881fb0a2b9dedeede2f2aadb/mlx-0.33.0-cp312-cp312-macosx_15_0_arm64.whl", hash = "sha256:974ab0b9e187299e15bae3d12faf7978d6980e062e4df0bceb66fdb7981144ce", size = 688576, upload-time = "2026-12-18T07:27:23.401Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/1d/07fa0b9571a0514e7894c35db0ee01c5ff86bad408fa923d9b962e2258d5/mlx-0.33.0-cp312-cp312-macosx_26_0_arm64.whl", hash = "sha256:ee09bb5d64c33fac8fbd19dbe3ce5af2f97eedd9bf1402ad0fda36cf6dc887f5", size = 688611, upload-time = "2026-12-18T07:27:24.964Z" },
+    { url = "https://files.pythonhosted.org/packages/b5/6e/ecc57f56a3fa9f0426c63aaa1def2e02d27a26fb43c24fec349ea479f48e/mlx-0.33.0-cp312-cp312-macosx_27_0_arm64.whl", hash = "sha256:a5bfc218a80489e212fbb80759775671f40faf520176df9369ee72070ef03b6f", size = 688610, upload-time = "2026-12-18T07:27:26.681Z" },
+    { url = "https://files.pythonhosted.org/packages/a1/b5/56551309f232b4bae141f2fffa01d4dca0d0056d10f7b59c33cc4f0f1fb9/mlx-0.33.0-cp313-cp313-macosx_15_0_arm64.whl", hash = "sha256:f4880c399eeec894697e3a5a38e66759bdf7296c3a33ac070fbb27eab85b7d63", size = 682467, upload-time = "2026-12-18T07:27:34.059Z" },
+    { url = "https://files.pythonhosted.org/packages/d8/4c/0372d5252988a86aa5d24031e3bca49a3e1d6e06044905528dc822162790/mlx-0.33.0-cp313-cp313-macosx_26_0_arm64.whl", hash = "sha256:d27ded162714cfd4af4a38b07814fc6924846cde823f60efe8dd9e92a17a1b57", size = 682457, upload-time = "2026-12-18T07:27:35.399Z" },
+    { url = "https://files.pythonhosted.org/packages/b5/92/e85be93a379f9912cd60b315c4da96afecf3bcd9b9e775174a4ffc9583f6/mlx-0.33.0-cp313-cp313-macosx_27_0_arm64.whl", hash = "sha256:f86f18d6266c8f4b3d6ec5efb7503ed1c411ef2de4c4fb8f7da5d4dc93050ad1", size = 682457, upload-time = "2026-12-18T07:27:36.632Z" },
+    { url = "https://files.pythonhosted.org/packages/e8/10/e4730be088a4665d30eccd334201975a3a88b0e8a19d6b04756b7adff161/mlx-0.33.0-cp313-cp313t-macosx_15_0_arm64.whl", hash = "sha256:94fa2dd0a98ebc11207cf684d0a9c7effd9ca1e1da221169e137580a6024525d", size = 707111, upload-time = "2026-12-18T07:27:43.61Z" },
+    { url = "https://files.pythonhosted.org/packages/24/61/a6b565e8eb0880537d004167a292c2f81a784825407af587f945baecee92/mlx-0.33.0-cp313-cp313t-macosx_26_0_arm64.whl", hash = "sha256:985b7618bce8886c65803a651765120beebf2c1e8ca525f2bf05069ae7a01c09", size = 707078, upload-time = "2026-12-18T07:27:45.32Z" },
+    { url = "https://files.pythonhosted.org/packages/cd/0f/66a33e7eaa3f4b3494239143019bc6a593811ad9b98b7f7645474f17d036/mlx-0.33.0-cp313-cp313t-macosx_27_0_arm64.whl", hash = "sha256:99341ca225f927dee951d237f046c71c4df7b82eb9933805fb1f883bc8377b01", size = 707080, upload-time = "2026-12-18T07:27:47.145Z" },
+    { url = "https://files.pythonhosted.org/packages/09/bc/d3c2dfbbc0aecd65d5b2229006794fe2f6d0b0c501729483cccc1ba1b951/mlx-0.33.0-cp314-cp314-macosx_15_0_arm64.whl", hash = "sha256:0c5750e11d220126ee12feb91d592326c3b37675966df9b006da7e4ed9d038f4", size = 685138, upload-time = "2026-12-18T07:27:53.435Z" },
+    { url = "https://files.pythonhosted.org/packages/19/83/cd7762646befd961e43a5805128c8c8dd7e1420ed4cdbf998d01404eb5d4/mlx-0.33.0-cp314-cp314-macosx_26_0_arm64.whl", hash = "sha256:8a15f98db48bf190b0589416ddfcf78fc4affd81c99930917fd6ee467ab8557a", size = 685084, upload-time = "2026-12-18T07:27:54.724Z" },
+    { url = "https://files.pythonhosted.org/packages/46/40/11db463ba17db0a580e2203507fabd5e31ec7d8a84fd90ada80198c698c7/mlx-0.33.0-cp314-cp314-macosx_27_0_arm64.whl", hash = "sha256:596e9ca7d5b44f2916460e5f89cb122e13aef56a0a24a602dec4e73cd24b1980", size = 685082, upload-time = "2026-12-18T07:27:56.033Z" },
+    { url = "https://files.pythonhosted.org/packages/b7/3e/f168c9589ebba28e7da2c113bf0cbcb814d2d95c816e4a8d84f02d507c57/mlx-0.33.0-cp314-cp314t-macosx_15_0_arm64.whl", hash = "sha256:2e71e1c71acd59cf7eef8a0868d21fbb44783bba1097c12ccb447e362d7e5d64", size = 707171, upload-time = "2026-12-18T07:28:02.634Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/4d/03743480c852543f56e692a45d43a80ec4cb7170697a611c6b2ec632f3bb/mlx-0.33.0-cp314-cp314t-macosx_26_0_arm64.whl", hash = "sha256:b0210a8f53d88371a388acbc260e33a1d6b6e53e74721803f3757b0e0e57bc03", size = 707120, upload-time = "2026-12-18T07:28:04.001Z" },
+    { url = "https://files.pythonhosted.org/packages/3d/2b/b4c696afe0abed72e2ffefb8bfd56e713cd06ba96e3e228ad8ba677e5966/mlx-0.33.0-cp314-cp314t-macosx_27_0_arm64.whl", hash = "sha256:9d0c35b57e622e4ea9ce49907a6496079d2771771e2e3933968662b1fb8d746a", size = 707115, upload-time = "2026-12-18T07:28:05.219Z" },
+]
+
+[[package]]
+name = "mlx-metal"
+version = "0.33.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/40/38/cf323af2368b4475c7d61fec941e39c7d70f5c0f1d2908abbb3ee32209a7/mlx_metal-0.33.0-py3-none-macosx_15_0_arm64.whl", hash = "sha256:fa23fed91f314ab5582aafc3aef731d16b4f0ac311322363fa604817cdbaa193", size = 46719870, upload-time = "2026-12-18T07:26:58.334Z" },
+    { url = "https://files.pythonhosted.org/packages/ca/61/cf1053951a27d0026b634f4ad46b860ff082404c44836e24a6af7ea80d0e/mlx_metal-0.33.0-py3-none-macosx_26_0_arm64.whl", hash = "sha256:a9d7fdb8586e99280ab25e3d9b978a00951f8147e8f23e2cec54c85bbd299fb7", size = 82398488, upload-time = "2026-12-18T07:27:01.706Z" },
+    { url = "https://files.pythonhosted.org/packages/e6/a0/07d860dc4c2a7502c8620a454975095e5423c3fa5686d9cbf69cb9698a11/mlx_metal-0.33.0-py3-none-macosx_27_0_arm64.whl", hash = "sha256:badd3decd5bbd9ddd905a6f35e5ac6111a72a43294acd0679b5414ab9dafc6e0", size = 83275527, upload-time = "2026-12-18T07:27:05.074Z" },
+]
+
+[[package]]
 name = "multidict"
 version = "7.2.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1316,11 +1351,19 @@ name = "quality-gates-slopo"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "huggingface-hub" },
+    { name = "mlx", marker = "platform_machine == 'arm64' and sys_platform == 'darwin'" },
     { name = "slopo" },
+    { name = "tokenizers" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "slopo", git = "https://github.com/ZerGo0/slopo.git?rev=e48d84f362fdf4ac8767f951ddc029ac84958848" }]
+requires-dist = [
+    { name = "huggingface-hub" },
+    { name = "mlx", marker = "platform_machine == 'arm64' and sys_platform == 'darwin'" },
+    { name = "slopo", git = "https://github.com/ZerGo0/slopo.git?rev=e48d84f362fdf4ac8767f951ddc029ac84958848" },
+    { name = "tokenizers" },
+]
 
 [[package]]
 name = "referencing"

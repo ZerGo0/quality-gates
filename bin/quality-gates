@@ -16,7 +16,7 @@ Commands:
   run [--base <ref> | --all]                     Run the quality gates on the current changes
   clear-cache [--all]                            Remove the cache of this repository, or of all repositories
   cleanup [--check] [--changes [--base <ref>]]   Replace AI typography in repository files
-  setup                                          Install llama.cpp and the SlopO embedding model
+  setup                                          Download the SlopO embedding model
 
 Changes are the files that differ from the merge-base with the default branch,
 or the uncommitted changes on main and master. --base <ref> compares with <ref> instead.
@@ -135,7 +135,7 @@ case "$command" in
     ;;
   setup)
     ensure_dependencies
-    exec "$TOOL_DIR/scripts/setup-slopo-llama-cpp.sh"
+    exec "$SLOPO_DIR/.venv/bin/python" "$SLOPO_DIR/setup_model.py"
     ;;
   help | -h | --help)
     usage

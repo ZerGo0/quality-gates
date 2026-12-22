@@ -9,9 +9,9 @@ git clone https://github.com/ZerGo0/quality-gates.git ~/code/quality-gates
 ln -s ~/code/quality-gates/bin/quality-gates ~/.local/bin/quality-gates
 ```
 
-Requires `git`, Node.js 24 or later, `pnpm`, `uv`, Python 3.12 or later, and `curl`. Dependencies install on first use and again when a lockfile changes.
+Requires `git`, Node.js 24 or later, `pnpm`, `uv`, and Python 3.12 or later. Dependencies install on first use and again when a lockfile changes.
 
-SlopO is optional. Until you run `quality-gates setup`, the SlopO gate prints a warning and passes. Setup downloads llama.cpp and the embedding model (about 500 MB) into `${XDG_CACHE_HOME:-~/.cache}/quality-gates`. All repositories share that copy.
+SlopO is optional and needs an Apple Silicon Mac. Until you run `quality-gates setup`, the SlopO gate prints a warning and passes. Setup downloads the embedding model (about 1 GB) into `${XDG_CACHE_HOME:-~/.cache}/quality-gates` and compresses it to about 530 MB. All repositories share that copy.
 
 ## Use
 
@@ -37,7 +37,7 @@ All files are optional:
 
 - `.aislopignore`: paths that anti-slop and ai-cleanup skip
 - `.aislop/config.yml`, `.fallowrc.jsonc`: aislop and fallow config
-- `.quality-gates/slopo.conf.yaml`: SlopO profile. Without it, `slopo/profiles/default.conf.yaml` applies. Start from a copy of that file. quality-gates sets `db_file`, `report_dir`, and `ignore_file` itself.
+- `.quality-gates/slopo.conf.yaml`: SlopO profile. Without it, `slopo/profiles/default.conf.yaml` applies. Start from a copy of that file. quality-gates sets `db_file`, `report_dir`, `ignore_file`, and the embedding settings itself.
 - `.quality-gates/slopo.ignore.txt`: dismissed SlopO cluster hashes. Without it, SlopO keeps them in the repository cache folder. Move that file here to commit it.
 
 ## Update

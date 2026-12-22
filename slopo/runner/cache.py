@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Sequence
 
+from jina.model_files import EMBEDDING_DIMENSIONS, EMBEDDING_MODEL
 from runner.console import emit
 from runner.errors import RunError
 
@@ -29,7 +30,7 @@ def path_exists(path: Path) -> bool:
 
 
 def remove_incompatible_database(database_file: Path) -> None:
-    """Remove a cache database only when its SlopO schema is outdated."""
+    """Remove a cache database only when its schema or embedding model is outdated."""
     from slopo.schema import SCHEMA_VERSION
 
     if not path_exists(database_file):
@@ -40,14 +41,18 @@ def remove_incompatible_database(database_file: Path) -> None:
     try:
         connection = sqlite3.connect(f"file:{database_file}?mode=ro", uri=True)
         try:
-            row = connection.execute("SELECT version FROM schema_version").fetchone()
+            compatible = connection.execute(
+                "SELECT version FROM schema_version"
+            ).fetchone() == (SCHEMA_VERSION,) and connection.execute(
+                "SELECT embedding_model, embedding_dimensions FROM metadata"
+            ).fetchone() == (EMBEDDING_MODEL, EMBEDDING_DIMENSIONS)
         finally:
             connection.close()
     except sqlite3.Error as error:
         raise RunError(
             f"Could not validate SlopO database schema: {database_file}"
         ) from error
-    if row == (SCHEMA_VERSION,):
+    if compatible:
         return
 
     emit(f"Removing incompatible SlopO cache database: {database_file}")

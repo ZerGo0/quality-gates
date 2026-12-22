@@ -1,6 +1,5 @@
 import os
 import sqlite3
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -13,10 +12,11 @@ sys.path.insert(0, str(SLOPO_PROJECT))
 
 import runner.baseline_worktree as baseline_worktree
 import runner.cache as cache_steps
-import runner.embedding_services as embedding_services
+import runner.environment as environment
 import runner.errors as run_errors
 import runner.paths as run_paths
 from git_test_utils import run_git
+from jina.model_files import EMBEDDING_DIMENSIONS, EMBEDDING_MODEL, REPOSITORY
 from slopo.schema import SCHEMA_VERSION
 
 
@@ -53,23 +53,24 @@ class RunTests(unittest.TestCase):
         self.assertEqual(paths.config, config)
         self.assertEqual(paths.ignore_file, ignore_file)
 
-    def test_keeps_the_runtime_in_the_user_cache(self) -> None:
+    def test_keeps_the_model_in_the_user_cache(self) -> None:
         with patch.dict(os.environ, {"XDG_CACHE_HOME": str(self.root / "cache")}):
             paths = run_paths.Paths.discover(self.root, self.cache)
 
         self.assertEqual(
-            paths.runtime_dir, self.root / "cache" / "quality-gates" / "llama.cpp"
+            paths.model_directory.relative_to(self.root / "cache").parts[:4],
+            ("quality-gates", "models", *REPOSITORY.split("/")),
         )
 
     def test_keeps_a_database_with_the_current_schema(self) -> None:
-        self._write_schema_version(SCHEMA_VERSION)
+        self._write_metadata(SCHEMA_VERSION)
 
         cache_steps.remove_incompatible_database(self.database)
 
         self.assertTrue(self.database.is_file())
 
     def test_removes_an_outdated_database_and_its_sidecars(self) -> None:
-        self._write_schema_version(SCHEMA_VERSION - 1)
+        self._write_metadata(SCHEMA_VERSION - 1)
         sidecars = [
             Path(f"{self.database}-wal"),
             Path(f"{self.database}-shm"),
@@ -96,27 +97,43 @@ class RunTests(unittest.TestCase):
         with self.assertRaisesRegex(run_errors.RunError, "Could not validate"):
             cache_steps.remove_incompatible_database(self.database)
 
-    def test_stops_the_embedding_process_group(self) -> None:
-        process = subprocess.Popen(["sleep", "30"], start_new_session=True)
-        services = embedding_services.EmbeddingServices(
-            run_paths.Paths.discover(self.root, self.cache), Path("llama")
-        )
-        services.adapter = process
-        try:
-            services.stop()
-        finally:
-            if process.poll() is None:
-                os.killpg(os.getpgid(process.pid), 9)
-                process.wait()
+    def test_removes_a_database_from_another_embedding_model(self) -> None:
+        self._write_metadata(SCHEMA_VERSION, "jina_ai/jina-code-embeddings-0.5b")
 
-        self.assertIsNotNone(process.returncode)
-        self.assertIsNone(services.adapter)
+        cache_steps.remove_incompatible_database(self.database)
 
-    def _write_schema_version(self, version: int) -> None:
+        self.assertFalse(self.database.exists())
+
+    def test_skips_when_the_model_is_absent(self) -> None:
+        with patch.dict(os.environ, {"XDG_CACHE_HOME": str(self.root)}):
+            paths = run_paths.Paths.discover(self.root, self.cache)
+
+        with patch.object(environment, "supports_model", return_value=True):
+            with self.assertRaisesRegex(run_errors.SkipRun, "model is absent"):
+                environment.validate_setup(paths)
+
+    def test_skips_on_an_unsupported_machine(self) -> None:
+        paths = run_paths.Paths.discover(self.root, self.cache)
+
+        with patch.object(environment, "supports_model", return_value=False):
+            with self.assertRaisesRegex(run_errors.SkipRun, "Apple Silicon"):
+                environment.validate_setup(paths)
+
+    def _write_metadata(
+        self, version: int, embedding_model: str = EMBEDDING_MODEL
+    ) -> None:
         with sqlite3.connect(self.database) as connection:
             connection.execute("CREATE TABLE schema_version (version INTEGER NOT NULL)")
             connection.execute(
                 "INSERT INTO schema_version (version) VALUES (?)", (version,)
+            )
+            connection.execute(
+                "CREATE TABLE metadata"
+                " (embedding_model TEXT NOT NULL, embedding_dimensions INTEGER NOT NULL)"
+            )
+            connection.execute(
+                "INSERT INTO metadata VALUES (?, ?)",
+                (embedding_model, EMBEDDING_DIMENSIONS),
             )
 
 

@@ -3,7 +3,10 @@ name = "quality-gates-slopo"
 version = "0.1.0"
 requires-python = ">=3.12,<3.15"
 dependencies = [
+    "huggingface-hub",
+    "mlx; sys_platform == 'darwin' and platform_machine == 'arm64'",
     "slopo",
+    "tokenizers",
 ]
 
 [tool.uv]
