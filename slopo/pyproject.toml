@@ -10,8 +10,9 @@ dependencies = [
 ]
 
 [tool.uv]
+exclude-dependencies = ["litellm"]
 package = false
 exclude-newer = false
 
 [tool.uv.sources]
-slopo = { git = "https://github.com/ZerGo0/slopo.git", rev = "e48d84f362fdf4ac8767f951ddc029ac84958848" }
+slopo = { git = "https://github.com/ZerGo0/slopo.git", rev = "d7110f5b89f16fdc7b33986e3ae8f1329c89c3d4" }

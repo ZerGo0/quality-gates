@@ -37,7 +37,7 @@ All files are optional:
 
 - `.aislopignore`: paths that anti-slop and ai-cleanup skip
 - `.aislop/config.yml`, `.fallowrc.jsonc`: aislop and fallow config
-- `.quality-gates/slopo.conf.yaml`: SlopO profile. Without it, `slopo/profiles/default.conf.yaml` applies. Start from a copy of that file. quality-gates sets `db_file`, `report_dir`, `ignore_file`, and the embedding settings itself.
+- `.quality-gates/slopo.conf.yaml`: SlopO profile. Without it, `slopo/profiles/default.conf.yaml` applies. Start from a copy of that file. quality-gates sets `db_file`, `report_dir`, `ignore_file`, and the embedding settings itself. Keep `embedding_model` and `embedding_dimensions` in the file: SlopO requires them, but their values have no effect.
 - `.quality-gates/slopo.ignore.txt`: dismissed SlopO cluster hashes. Without it, SlopO keeps them in the repository cache folder. Move that file here to commit it.
 
 ## Update

@@ -90,4 +90,3 @@ def exclusive_lock(lock_file: Path) -> Iterator[None]:
             fcntl.flock(descriptor, fcntl.LOCK_UN)
         finally:
             os.close(descriptor)
-
